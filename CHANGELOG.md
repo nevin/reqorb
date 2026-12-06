@@ -6,6 +6,13 @@ the new version when it is tagged.
 
 ## Unreleased
 
+- **Compare responses:** a response can be compared with the one before it in the same
+  tab, with another tab's, or with one from the history, and the history compares any
+  two sends, or a send with the one before it. JSON is compared value by value, so keys
+  in another order do not count, with each change's path ready to copy into a test; the
+  bodies are also shown line by line, and headers that change on every response, such
+  as dates, are hidden until asked for.
+
 - A change made just before quitting, or before the iPad app goes to the background, is
   saved; it could be lost before.
 - Two saves of the workspace never overlap, so an older one can no longer be left on disk

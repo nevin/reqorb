@@ -7,7 +7,7 @@
 //! - `subscribe`: GraphQL subscriptions carried over `ws`.
 //! - `auth`: authorization, applied by all three.
 //! - `formats`: import and export, one module per format.
-//! - `vars`, `checks`, `redact`, `analyze`, `data`: work done on requests
+//! - `vars`, `checks`, `redact`, `analyze`, `compare`, `data`: work done on requests
 //!   and responses without touching the network.
 //! - `document`: text of any size, up to a gigabyte, for the editor.
 //! - `spill`: response bodies too big to hold, written to files.
@@ -18,6 +18,7 @@ mod analyze;
 mod auth;
 mod checks;
 mod codegen;
+mod compare;
 mod data;
 mod document;
 mod error;
@@ -44,6 +45,7 @@ pub use analyze::{
 pub use auth::{Auth, AuthField, AuthKind, AuthParam, auth_fields};
 pub use checks::{TestResult, capture, run_tests};
 pub use codegen::{CodeTarget, generate_code};
+pub use compare::{Comparison, DiffKind, DiffLine, HeaderDiff, JsonChange, compare_responses};
 pub use data::parse_run_data;
 pub use document::{
     Change, Document, Found, Indexing, JsonKind, JsonNode, JsonPage, MAX_KEPT, Query, Quoting,

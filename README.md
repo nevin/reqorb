@@ -211,6 +211,28 @@ it.
   `history.jsonl`, sits beside the workspace file.
 - WebSocket and gRPC calls are not recorded yet.
 
+### Comparing responses
+
+The compare button over a response (or **Request › Compare Response…**, or the `⌘K`
+box) compares it with the previous response in the same tab, the response in another
+tab, or one picked from the history. In the history, right-click a request (or hold it
+on iPad) to compare it with the send of the same request before it, or choose
+**Compare with…** and then a second request. The earlier response goes on the left.
+
+- **Changes:** when both bodies are JSON, every value that differs, with its path written
+  as tests and captures write it (`body.items[2].price`), ready to copy. Keys in another
+  order, other indenting and `1` against `1.0` do not count. Elements of an array that all
+  carry an `id` (or `_id`, `uuid`, `key`) are matched by it, so an inserted element shows
+  as one addition rather than every element after it changing.
+- **Body:** both bodies line by line, with unchanged runs folded away. JSON is indented
+  with its keys sorted, so it lines up.
+- **Headers:** those that differ, by name whatever their case. Dates, request ids and
+  other headers that change on every response are hidden until asked for.
+
+The first 1,000 differing values are listed. A body the history kept only in part, or a
+response too large to hold in memory, is compared as far as it was kept; binary bodies
+are only said to be the same or not.
+
 ### Saved credentials
 
 The workspace is a readable JSON file, so reqorb encrypts the credentials in it before

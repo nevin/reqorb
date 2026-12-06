@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 334565286;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1991328708;
 
 // Section: executor
 
@@ -363,6 +363,43 @@ fn wire__crate__api__core__collection_dir_stamp_impl(
             move |context| {
                 transform_result_sse::<_, String>((move || {
                     let output_ok = crate::api::core::collection_dir_stamp(api_dir)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__core__compare_responses_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "compare_responses",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_left = <crate::api::core::Response>::sse_decode(&mut deserializer);
+            let api_right = <crate::api::core::Response>::sse_decode(&mut deserializer);
+            let api_indent = <crate::api::core::Indent>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::core::compare_responses(
+                        api_left, api_right, api_indent,
+                    ))?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -2893,6 +2930,16 @@ const _: fn() = || {
         let _: bool = Collection.unreviewed;
     }
     {
+        let Comparison = None::<crate::api::core::Comparison>.unwrap();
+        let _: Vec<crate::api::core::HeaderDiff> = Comparison.headers;
+        let _: bool = Comparison.json;
+        let _: Vec<crate::api::core::JsonChange> = Comparison.changes;
+        let _: u32 = Comparison.more_changes;
+        let _: Vec<crate::api::core::DiffLine> = Comparison.lines;
+        let _: bool = Comparison.rough;
+        let _: bool = Comparison.same_body;
+    }
+    {
         let Cookie = None::<crate::api::core::Cookie>.unwrap();
         let _: String = Cookie.name;
         let _: String = Cookie.value;
@@ -2902,6 +2949,13 @@ const _: fn() = || {
         let _: bool = Cookie.secure;
         let _: bool = Cookie.http_only;
         let _: bool = Cookie.host_only;
+    }
+    {
+        let DiffLine = None::<crate::api::core::DiffLine>.unwrap();
+        let _: crate::api::core::DiffKind = DiffLine.kind;
+        let _: Option<u32> = DiffLine.left;
+        let _: Option<u32> = DiffLine.right;
+        let _: String = DiffLine.text;
     }
     {
         let DirAccess = None::<crate::api::core::DirAccess>.unwrap();
@@ -3086,6 +3140,13 @@ const _: fn() = || {
         let _: String = Header.value;
     }
     {
+        let HeaderDiff = None::<crate::api::core::HeaderDiff>.unwrap();
+        let _: String = HeaderDiff.name;
+        let _: crate::api::core::DiffKind = HeaderDiff.kind;
+        let _: String = HeaderDiff.left;
+        let _: String = HeaderDiff.right;
+    }
+    {
         let HistoryEntry = None::<crate::api::core::HistoryEntry>.unwrap();
         let _: crate::api::core::Exchange = HistoryEntry.exchange;
         let _: Option<crate::api::core::Request> = HistoryEntry.source;
@@ -3104,6 +3165,13 @@ const _: fn() = || {
         let _: String = Item.name;
         let _: Option<crate::api::core::Request> = Item.request;
         let _: Vec<crate::api::core::Item> = Item.items;
+    }
+    {
+        let JsonChange = None::<crate::api::core::JsonChange>.unwrap();
+        let _: String = JsonChange.path;
+        let _: crate::api::core::DiffKind = JsonChange.kind;
+        let _: String = JsonChange.left;
+        let _: String = JsonChange.right;
     }
     {
         let Request = None::<crate::api::core::Request>.unwrap();
@@ -3471,6 +3539,28 @@ impl SseDecode for crate::api::core::Collection {
     }
 }
 
+impl SseDecode for crate::api::core::Comparison {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_headers = <Vec<crate::api::core::HeaderDiff>>::sse_decode(deserializer);
+        let mut var_json = <bool>::sse_decode(deserializer);
+        let mut var_changes = <Vec<crate::api::core::JsonChange>>::sse_decode(deserializer);
+        let mut var_moreChanges = <u32>::sse_decode(deserializer);
+        let mut var_lines = <Vec<crate::api::core::DiffLine>>::sse_decode(deserializer);
+        let mut var_rough = <bool>::sse_decode(deserializer);
+        let mut var_sameBody = <bool>::sse_decode(deserializer);
+        return crate::api::core::Comparison {
+            headers: var_headers,
+            json: var_json,
+            changes: var_changes,
+            more_changes: var_moreChanges,
+            lines: var_lines,
+            rough: var_rough,
+            same_body: var_sameBody,
+        };
+    }
+}
+
 impl SseDecode for crate::api::core::Cookie {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3491,6 +3581,36 @@ impl SseDecode for crate::api::core::Cookie {
             secure: var_secure,
             http_only: var_httpOnly,
             host_only: var_hostOnly,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::DiffKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::core::DiffKind::Same,
+            1 => crate::api::core::DiffKind::Removed,
+            2 => crate::api::core::DiffKind::Added,
+            3 => crate::api::core::DiffKind::Changed,
+            _ => unreachable!("Invalid variant for DiffKind: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::DiffLine {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_kind = <crate::api::core::DiffKind>::sse_decode(deserializer);
+        let mut var_left = <Option<u32>>::sse_decode(deserializer);
+        let mut var_right = <Option<u32>>::sse_decode(deserializer);
+        let mut var_text = <String>::sse_decode(deserializer);
+        return crate::api::core::DiffLine {
+            kind: var_kind,
+            left: var_left,
+            right: var_right,
+            text: var_text,
         };
     }
 }
@@ -4148,6 +4268,22 @@ impl SseDecode for crate::api::core::Header {
     }
 }
 
+impl SseDecode for crate::api::core::HeaderDiff {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_kind = <crate::api::core::DiffKind>::sse_decode(deserializer);
+        let mut var_left = <String>::sse_decode(deserializer);
+        let mut var_right = <String>::sse_decode(deserializer);
+        return crate::api::core::HeaderDiff {
+            name: var_name,
+            kind: var_kind,
+            left: var_left,
+            right: var_right,
+        };
+    }
+}
+
 impl SseDecode for crate::api::core::HistoryEntry {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4230,6 +4366,22 @@ impl SseDecode for crate::api::core::Item {
             name: var_name,
             request: var_request,
             items: var_items,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::JsonChange {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_path = <String>::sse_decode(deserializer);
+        let mut var_kind = <crate::api::core::DiffKind>::sse_decode(deserializer);
+        let mut var_left = <String>::sse_decode(deserializer);
+        let mut var_right = <String>::sse_decode(deserializer);
+        return crate::api::core::JsonChange {
+            path: var_path,
+            kind: var_kind,
+            left: var_left,
+            right: var_right,
         };
     }
 }
@@ -4326,6 +4478,18 @@ impl SseDecode for Vec<crate::api::core::Cookie> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::core::Cookie>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::core::DiffLine> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::DiffLine>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -4525,6 +4689,18 @@ impl SseDecode for Vec<crate::api::core::Header> {
     }
 }
 
+impl SseDecode for Vec<crate::api::core::HeaderDiff> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::HeaderDiff>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::core::HistoryEntry> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4544,6 +4720,18 @@ impl SseDecode for Vec<crate::api::core::Item> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::core::Item>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::core::JsonChange> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::JsonChange>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -4808,6 +4996,17 @@ impl SseDecode for Option<crate::api::core::Sent> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::core::Sent>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<u32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<u32>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -5193,51 +5392,52 @@ fn pde_ffi_dispatcher_primary_impl(
         7 => wire__crate__api__core__clean_spilled_bodies_impl(port, ptr, rust_vec_len, data_len),
         8 => wire__crate__api__core__clear_history_impl(port, ptr, rust_vec_len, data_len),
         10 => wire__crate__api__core__collection_dir_stamp_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__document__doc_format_json_impl(port, ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__document__doc_format_update_default_impl(
+        11 => wire__crate__api__core__compare_responses_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__document__doc_format_json_impl(port, ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__document__doc_format_update_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        23 => wire__crate__api__document__doc_info_default_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__document__doc_json_children_impl(port, ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__document__doc_json_root_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__document__doc_open_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__document__doc_query_default_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__document__doc_replace_all_impl(port, ptr, rust_vec_len, data_len),
-        39 => wire__crate__api__document__doc_save_impl(port, ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__document__doc_search_impl(port, ptr, rust_vec_len, data_len),
-        41 => wire__crate__api__document__doc_search_update_default_impl(
+        24 => wire__crate__api__document__doc_info_default_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__document__doc_json_children_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__document__doc_json_root_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__document__doc_open_impl(port, ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__document__doc_query_default_impl(port, ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__document__doc_replace_all_impl(port, ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__document__doc_save_impl(port, ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__document__doc_search_impl(port, ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__document__doc_search_update_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => wire__crate__api__core__export_collection_impl(port, ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__core__export_environment_impl(port, ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__core__graphql_schema_impl(port, ptr, rust_vec_len, data_len),
-        53 => wire__crate__api__core__grpc_call_impl(port, ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__core__grpc_call_watched_impl(port, ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__core__grpc_load_proto_impl(port, ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__core__grpc_reflect_impl(port, ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__core__import_har_impl(port, ptr, rust_vec_len, data_len),
-        59 => wire__crate__api__core__import_text_impl(port, ptr, rust_vec_len, data_len),
-        60 => wire__crate__api__core__import_url_impl(port, ptr, rust_vec_len, data_len),
-        61 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
-        63 => wire__crate__api__core__keychain_problem_impl(port, ptr, rust_vec_len, data_len),
-        64 => wire__crate__api__core__load_history_impl(port, ptr, rust_vec_len, data_len),
-        65 => wire__crate__api__core__load_workspace_impl(port, ptr, rust_vec_len, data_len),
-        68 => wire__crate__api__core__read_collection_dir_impl(port, ptr, rust_vec_len, data_len),
-        69 => wire__crate__api__core__read_environments_dir_impl(port, ptr, rust_vec_len, data_len),
-        74 => wire__crate__api__core__save_workspace_impl(port, ptr, rust_vec_len, data_len),
-        75 => wire__crate__api__core__send_request_impl(port, ptr, rust_vec_len, data_len),
-        76 => wire__crate__api__core__send_request_watched_impl(port, ptr, rust_vec_len, data_len),
-        78 => wire__crate__api__core__write_collection_dir_impl(port, ptr, rust_vec_len, data_len),
-        79 => {
+        45 => wire__crate__api__core__export_collection_impl(port, ptr, rust_vec_len, data_len),
+        46 => wire__crate__api__core__export_environment_impl(port, ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__core__graphql_schema_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__core__grpc_call_impl(port, ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__core__grpc_call_watched_impl(port, ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__core__grpc_load_proto_impl(port, ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__core__grpc_reflect_impl(port, ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__core__import_har_impl(port, ptr, rust_vec_len, data_len),
+        60 => wire__crate__api__core__import_text_impl(port, ptr, rust_vec_len, data_len),
+        61 => wire__crate__api__core__import_url_impl(port, ptr, rust_vec_len, data_len),
+        62 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
+        64 => wire__crate__api__core__keychain_problem_impl(port, ptr, rust_vec_len, data_len),
+        65 => wire__crate__api__core__load_history_impl(port, ptr, rust_vec_len, data_len),
+        66 => wire__crate__api__core__load_workspace_impl(port, ptr, rust_vec_len, data_len),
+        69 => wire__crate__api__core__read_collection_dir_impl(port, ptr, rust_vec_len, data_len),
+        70 => wire__crate__api__core__read_environments_dir_impl(port, ptr, rust_vec_len, data_len),
+        75 => wire__crate__api__core__save_workspace_impl(port, ptr, rust_vec_len, data_len),
+        76 => wire__crate__api__core__send_request_impl(port, ptr, rust_vec_len, data_len),
+        77 => wire__crate__api__core__send_request_watched_impl(port, ptr, rust_vec_len, data_len),
+        79 => wire__crate__api__core__write_collection_dir_impl(port, ptr, rust_vec_len, data_len),
+        80 => {
             wire__crate__api__core__write_environments_dir_impl(port, ptr, rust_vec_len, data_len)
         }
-        82 => wire__crate__api__core__ws_open_impl(port, ptr, rust_vec_len, data_len),
+        83 => wire__crate__api__core__ws_open_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -5255,46 +5455,46 @@ fn pde_ffi_dispatcher_sync_impl(
         5 => wire__crate__api__core__cancel_send_impl(ptr, rust_vec_len, data_len),
         6 => wire__crate__api__core__check_directory_impl(ptr, rust_vec_len, data_len),
         9 => wire__crate__api__core__code_choices_impl(ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__core__default_request_settings_impl(ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__core__default_settings_impl(ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__document__doc_bracket_pair_impl(ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__document__doc_bytes_impl(ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__document__doc_cancel_search_impl(ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__document__doc_changed_on_disk_impl(ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__document__doc_close_impl(ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__document__doc_from_bytes_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__document__doc_from_text_impl(ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__document__doc_info_impl(ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__document__doc_line_of_impl(ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__document__doc_line_span_impl(ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__document__doc_looks_binary_impl(ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__document__doc_offset_impl(ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__document__doc_opener_at_impl(ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__document__doc_position_impl(ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__document__doc_redo_impl(ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__document__doc_replace_impl(ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__document__doc_row_of_line_impl(ptr, rust_vec_len, data_len),
-        38 => wire__crate__api__document__doc_rows_impl(ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__document__doc_text_impl(ptr, rust_vec_len, data_len),
-        43 => wire__crate__api__document__doc_undo_impl(ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__core__export_extension_impl(ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__core__export_har_impl(ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__core__generate_code_impl(ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__core__graphql_draft_impl(ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__core__graphql_format_impl(ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__core__graphql_inspect_impl(ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__core__grpc_cancel_impl(ptr, rust_vec_len, data_len),
-        62 => wire__crate__api__core__is_collection_dir_impl(ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__core__locked_secrets_impl(ptr, rust_vec_len, data_len),
-        67 => wire__crate__api__core__parse_run_data_impl(ptr, rust_vec_len, data_len),
-        70 => wire__crate__api__core__redact_collection_impl(ptr, rust_vec_len, data_len),
-        71 => wire__crate__api__core__redact_environment_impl(ptr, rust_vec_len, data_len),
-        72 => wire__crate__api__core__redact_exchanges_impl(ptr, rust_vec_len, data_len),
-        73 => wire__crate__api__core__redact_text_impl(ptr, rust_vec_len, data_len),
-        77 => wire__crate__api__core__set_spill_bytes_impl(ptr, rust_vec_len, data_len),
-        80 => wire__crate__api__core__ws_close_impl(ptr, rust_vec_len, data_len),
-        81 => wire__crate__api__core__ws_log_har_impl(ptr, rust_vec_len, data_len),
-        83 => wire__crate__api__core__ws_send_impl(ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__core__default_request_settings_impl(ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__core__default_settings_impl(ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__document__doc_bracket_pair_impl(ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__document__doc_bytes_impl(ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__document__doc_cancel_search_impl(ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__document__doc_changed_on_disk_impl(ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__document__doc_close_impl(ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__document__doc_from_bytes_impl(ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__document__doc_from_text_impl(ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__document__doc_info_impl(ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__document__doc_line_of_impl(ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__document__doc_line_span_impl(ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__document__doc_looks_binary_impl(ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__document__doc_offset_impl(ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__document__doc_opener_at_impl(ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__document__doc_position_impl(ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__document__doc_redo_impl(ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__document__doc_replace_impl(ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__document__doc_row_of_line_impl(ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__document__doc_rows_impl(ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__document__doc_text_impl(ptr, rust_vec_len, data_len),
+        44 => wire__crate__api__document__doc_undo_impl(ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__core__export_extension_impl(ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__core__export_har_impl(ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__core__generate_code_impl(ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__core__graphql_draft_impl(ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__core__graphql_format_impl(ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__core__graphql_inspect_impl(ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__core__grpc_cancel_impl(ptr, rust_vec_len, data_len),
+        63 => wire__crate__api__core__is_collection_dir_impl(ptr, rust_vec_len, data_len),
+        67 => wire__crate__api__core__locked_secrets_impl(ptr, rust_vec_len, data_len),
+        68 => wire__crate__api__core__parse_run_data_impl(ptr, rust_vec_len, data_len),
+        71 => wire__crate__api__core__redact_collection_impl(ptr, rust_vec_len, data_len),
+        72 => wire__crate__api__core__redact_environment_impl(ptr, rust_vec_len, data_len),
+        73 => wire__crate__api__core__redact_exchanges_impl(ptr, rust_vec_len, data_len),
+        74 => wire__crate__api__core__redact_text_impl(ptr, rust_vec_len, data_len),
+        78 => wire__crate__api__core__set_spill_bytes_impl(ptr, rust_vec_len, data_len),
+        81 => wire__crate__api__core__ws_close_impl(ptr, rust_vec_len, data_len),
+        82 => wire__crate__api__core__ws_log_har_impl(ptr, rust_vec_len, data_len),
+        84 => wire__crate__api__core__ws_send_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -5544,6 +5744,32 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::Collection>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::Comparison> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.headers.into_into_dart().into_dart(),
+            self.0.json.into_into_dart().into_dart(),
+            self.0.changes.into_into_dart().into_dart(),
+            self.0.more_changes.into_into_dart().into_dart(),
+            self.0.lines.into_into_dart().into_dart(),
+            self.0.rough.into_into_dart().into_dart(),
+            self.0.same_body.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::Comparison>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::Comparison>>
+    for crate::api::core::Comparison
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::Comparison> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::Cookie> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -5567,6 +5793,52 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::Cookie>>
     for crate::api::core::Cookie
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::core::Cookie> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::DiffKind> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::core::DiffKind::Same => 0.into_dart(),
+            crate::api::core::DiffKind::Removed => 1.into_dart(),
+            crate::api::core::DiffKind::Added => 2.into_dart(),
+            crate::api::core::DiffKind::Changed => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::DiffKind>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::DiffKind>>
+    for crate::api::core::DiffKind
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::DiffKind> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::DiffLine> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.left.into_into_dart().into_dart(),
+            self.0.right.into_into_dart().into_dart(),
+            self.0.text.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::DiffLine>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::DiffLine>>
+    for crate::api::core::DiffLine
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::DiffLine> {
         self.into()
     }
 }
@@ -6462,6 +6734,29 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::Header>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HeaderDiff> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.name.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.left.into_into_dart().into_dart(),
+            self.0.right.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::HeaderDiff>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::HeaderDiff>>
+    for crate::api::core::HeaderDiff
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::HeaderDiff> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::HistoryEntry> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -6570,6 +6865,29 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::Item>>
     for crate::api::core::Item
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::core::Item> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::JsonChange> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.path.into_into_dart().into_dart(),
+            self.0.kind.into_into_dart().into_dart(),
+            self.0.left.into_into_dart().into_dart(),
+            self.0.right.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::core::JsonChange>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::JsonChange>>
+    for crate::api::core::JsonChange
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::core::JsonChange> {
         self.into()
     }
 }
@@ -7235,6 +7553,19 @@ impl SseEncode for crate::api::core::Collection {
     }
 }
 
+impl SseEncode for crate::api::core::Comparison {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::api::core::HeaderDiff>>::sse_encode(self.headers, serializer);
+        <bool>::sse_encode(self.json, serializer);
+        <Vec<crate::api::core::JsonChange>>::sse_encode(self.changes, serializer);
+        <u32>::sse_encode(self.more_changes, serializer);
+        <Vec<crate::api::core::DiffLine>>::sse_encode(self.lines, serializer);
+        <bool>::sse_encode(self.rough, serializer);
+        <bool>::sse_encode(self.same_body, serializer);
+    }
+}
+
 impl SseEncode for crate::api::core::Cookie {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -7246,6 +7577,34 @@ impl SseEncode for crate::api::core::Cookie {
         <bool>::sse_encode(self.secure, serializer);
         <bool>::sse_encode(self.http_only, serializer);
         <bool>::sse_encode(self.host_only, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::DiffKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::core::DiffKind::Same => 0,
+                crate::api::core::DiffKind::Removed => 1,
+                crate::api::core::DiffKind::Added => 2,
+                crate::api::core::DiffKind::Changed => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::core::DiffLine {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::core::DiffKind>::sse_encode(self.kind, serializer);
+        <Option<u32>>::sse_encode(self.left, serializer);
+        <Option<u32>>::sse_encode(self.right, serializer);
+        <String>::sse_encode(self.text, serializer);
     }
 }
 
@@ -7698,6 +8057,16 @@ impl SseEncode for crate::api::core::Header {
     }
 }
 
+impl SseEncode for crate::api::core::HeaderDiff {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.name, serializer);
+        <crate::api::core::DiffKind>::sse_encode(self.kind, serializer);
+        <String>::sse_encode(self.left, serializer);
+        <String>::sse_encode(self.right, serializer);
+    }
+}
+
 impl SseEncode for crate::api::core::HistoryEntry {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -7772,6 +8141,16 @@ impl SseEncode for crate::api::core::Item {
         <String>::sse_encode(self.name, serializer);
         <Option<crate::api::core::Request>>::sse_encode(self.request, serializer);
         <Vec<crate::api::core::Item>>::sse_encode(self.items, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::JsonChange {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.path, serializer);
+        <crate::api::core::DiffKind>::sse_encode(self.kind, serializer);
+        <String>::sse_encode(self.left, serializer);
+        <String>::sse_encode(self.right, serializer);
     }
 }
 
@@ -7858,6 +8237,16 @@ impl SseEncode for Vec<crate::api::core::Cookie> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::core::Cookie>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::core::DiffLine> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::DiffLine>::sse_encode(item, serializer);
         }
     }
 }
@@ -8022,6 +8411,16 @@ impl SseEncode for Vec<crate::api::core::Header> {
     }
 }
 
+impl SseEncode for Vec<crate::api::core::HeaderDiff> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::HeaderDiff>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::core::HistoryEntry> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -8038,6 +8437,16 @@ impl SseEncode for Vec<crate::api::core::Item> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::core::Item>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::core::JsonChange> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::JsonChange>::sse_encode(item, serializer);
         }
     }
 }
@@ -8265,6 +8674,16 @@ impl SseEncode for Option<crate::api::core::Sent> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::core::Sent>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<u32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <u32>::sse_encode(value, serializer);
         }
     }
 }

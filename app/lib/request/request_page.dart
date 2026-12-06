@@ -10,6 +10,7 @@ import 'package:reqorb/editor/code_controller.dart';
 import 'package:reqorb/graphql/graphql_editor.dart';
 import 'package:reqorb/graphql/graphql_session.dart';
 import 'package:reqorb/graphql/schema_browser.dart';
+import 'package:reqorb/compare/compare_page.dart';
 import 'package:reqorb/har/har_actions.dart';
 import 'package:reqorb/history/history_page.dart';
 import 'package:reqorb/palette/command_palette.dart';
@@ -466,6 +467,7 @@ class _RequestPageState extends State<RequestPage> {
     'code': () {
       if (!_isWs && !_isGrpc) _showCode();
     },
+    'compare': _compare,
     'focusUrl': _urlFocus.requestFocus,
     'sidebar': () => _toggleSidebar(docked: _docked),
     'palette': () => _openPalette(() => _toggleSidebar(docked: _docked)),
@@ -889,6 +891,12 @@ class _RequestPageState extends State<RequestPage> {
       action('New request', Icons.add, _newRequest, shortcut: 'N'),
       action('Save the request', Icons.save_outlined, _save, shortcut: 'S'),
       if (http) action('Show as code', Icons.code, _showCode, detail: 'curl'),
+      if (http && _sent != null && !_sending)
+        action(
+          'Compare the response with another',
+          Icons.difference_outlined,
+          _compare,
+        ),
       action(
         'Close this tab',
         Icons.close,
@@ -1020,6 +1028,113 @@ class _RequestPageState extends State<RequestPage> {
   /// page, which stays open for more.
   void _tryOperation(String name, Request request) =>
       _openUnsaved(name, request);
+
+  // -------------------------------------------------------------- compare
+
+  /// One side of a comparison: [sent], under [label].
+  CompareSide _sideOf(String label, Sent sent) => CompareSide(
+    label: label,
+    response: sent.response,
+    method: sent.exchanges.lastOrNull?.request.method,
+    url: sent.exchanges.lastOrNull?.request.url,
+  );
+
+  /// Compares this tab's response with another: the one before it in this
+  /// tab, one in another tab, or one from the history.
+  Future<void> _compare() async {
+    final current = _sent;
+    if (_isWs || _isGrpc || current == null || _sending) {
+      showMessage(context, 'Send the request, then compare its response');
+      return;
+    }
+    final names = _tabLabels();
+    final previous = _http.previous;
+    final others = [
+      for (final (i, tab) in _tabs.indexed)
+        if (i != _active && !tab.http.sending)
+          if (tab.http.sent case final sent?) _sideOf(names[i].name, sent),
+    ];
+    String facts(CompareSide side) {
+      final r = side.response;
+      return [
+        '${r.status} ${r.statusText}'.trim(),
+        '${r.elapsedMs} ms',
+        formatSize(r.sizeBytes.toInt()),
+      ].join('  ·  ');
+    }
+
+    Widget option(Key key, String title, String? detail, Object value) =>
+        SimpleDialogOption(
+          key: key,
+          onPressed: () => Navigator.pop(context, value),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title),
+              if (detail != null)
+                Text(
+                  detail,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
+        );
+
+    const fromHistory = #history;
+    final previousSide = previous == null
+        ? null
+        : _sideOf('Previous response', previous);
+    final picked = await showDialog<Object>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        key: const Key('compare-choose'),
+        title: const Text('Compare this response with…'),
+        children: [
+          if (previousSide != null)
+            option(
+              const Key('compare-previous'),
+              'The previous response in this tab',
+              facts(previousSide),
+              previousSide,
+            ),
+          for (final (i, side) in others.indexed)
+            option(
+              Key('compare-tab-$i'),
+              'The response in ${side.label}',
+              facts(side),
+              side,
+            ),
+          option(
+            const Key('compare-history'),
+            'A response from history…',
+            null,
+            fromHistory,
+          ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    final CompareSide other;
+    if (picked case final CompareSide side) {
+      other = side;
+    } else {
+      final entry = await showHistory(
+        context,
+        _store,
+        choosing: 'Choose a response to compare with',
+      );
+      if (entry == null || !mounted) return;
+      other = historySide(entry);
+    }
+    await showComparison(
+      context,
+      other,
+      _sideOf('${names[_active].name} (now)', current),
+      _store.settings.indent,
+    );
+  }
 
   // -------------------------------------------------------------- history
 
@@ -1513,6 +1628,7 @@ class _RequestPageState extends State<RequestPage> {
             stopped: _http.stopped,
             sessionSize: _store.session.length,
             onExportSession: () => exportSessionHar(context, _store),
+            onCompare: _compare,
           );
     // A text label needs room; below that the icon alone has to do.
     final roomy = MediaQuery.sizeOf(context).width >= 1000;
