@@ -95,6 +95,7 @@ class AppDelegate: FlutterAppDelegate {
         separator(),
         item("Go to Address", "focusUrl", "l"),
         item("Show as Code…", "code"),
+        item("Compare Response…", "compare"),
         separator(),
         item("Environments…", "environments"),
       ])

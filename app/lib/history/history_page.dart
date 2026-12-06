@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:reqorb/bridge/engine.dart';
+import 'package:reqorb/compare/compare_page.dart';
 import 'package:reqorb/har/har_actions.dart';
 import 'package:reqorb/response/response_view.dart';
 import 'package:reqorb/shared/theme.dart';
@@ -9,14 +10,34 @@ import 'package:reqorb/src/rust/api/core.dart';
 import 'package:reqorb/workspace/workspace_store.dart';
 
 /// Shows every request sent before, newest first. Returns the one chosen
-/// to open again, if one was.
-Future<HistoryEntry?> showHistory(BuildContext context, WorkspaceStore store) =>
-    Navigator.of(context).push(
-      MaterialPageRoute<HistoryEntry>(
-        fullscreenDialog: true,
-        builder: (_) => HistoryPage(store: store),
-      ),
-    );
+/// to open again, if one was. With [choosing], the page is for picking one
+/// and says so in its title.
+Future<HistoryEntry?> showHistory(
+  BuildContext context,
+  WorkspaceStore store, {
+  String? choosing,
+}) => Navigator.of(context).push(
+  MaterialPageRoute<HistoryEntry>(
+    fullscreenDialog: true,
+    builder: (_) => HistoryPage(store: store, choosing: choosing),
+  ),
+);
+
+/// An entry of the history as one side of a comparison.
+CompareSide historySide(HistoryEntry entry, {DateTime? now}) {
+  final sent = DateTime.fromMillisecondsSinceEpoch(entry.exchange.startedMs);
+  final day = dayOf(sent, now ?? DateTime.now());
+  return CompareSide(
+    label: [
+      if (entry.name.isNotEmpty) entry.name,
+      day == 'Today' ? _clock(sent) : '$day ${_clock(sent)}',
+    ].join(' · '),
+    response: entry.exchange.response,
+    method: entry.exchange.request.method,
+    url: entry.exchange.request.url,
+    cut: entry.cut,
+  );
+}
 
 /// The heading a request sent at [time] is listed under.
 String dayOf(DateTime time, DateTime now) {
@@ -96,9 +117,13 @@ HistoryMatch matchHistory(
 }
 
 class HistoryPage extends StatefulWidget {
-  const HistoryPage({super.key, required this.store});
+  const HistoryPage({super.key, required this.store, this.choosing});
 
   final WorkspaceStore store;
+
+  /// What the entry is being chosen for, as the title says, when the page
+  /// is for picking one rather than for opening it.
+  final String? choosing;
 
   @override
   State<HistoryPage> createState() => _HistoryPageState();
@@ -112,6 +137,9 @@ class _HistoryPageState extends State<HistoryPage> {
 
   /// Waits for typing to pause before searching bodies again.
   Timer? _typing;
+
+  /// The entry waiting for another to be compared with, if any.
+  HistoryEntry? _comparing;
 
   WorkspaceStore get _store => widget.store;
 
@@ -169,6 +197,70 @@ class _HistoryPageState extends State<HistoryPage> {
     if (sure == true) _store.clearHistory();
   }
 
+  /// The send of the same request just before [entry], if there was one.
+  HistoryEntry? _before(HistoryEntry entry) {
+    final request = entry.exchange.request;
+    HistoryEntry? found;
+    for (final other in _store.history) {
+      final sent = other.exchange;
+      if (identical(other, entry) ||
+          sent.startedMs > entry.exchange.startedMs ||
+          sent.request.method != request.method ||
+          sent.request.url != request.url) {
+        continue;
+      }
+      if (found == null || sent.startedMs >= found.exchange.startedMs) {
+        found = other;
+      }
+    }
+    return found;
+  }
+
+  /// Compares two entries, the earlier on the left.
+  void _compareEntries(HistoryEntry a, HistoryEntry b) {
+    final (left, right) = a.exchange.startedMs <= b.exchange.startedMs
+        ? (a, b)
+        : (b, a);
+    setState(() => _comparing = null);
+    showComparison(
+      context,
+      historySide(left),
+      historySide(right),
+      _store.settings.indent,
+    );
+  }
+
+  Future<void> _menu(HistoryEntry entry, Offset at) async {
+    final before = _before(entry);
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final chosen = await showMenu<VoidCallback>(
+      context: context,
+      position: RelativeRect.fromRect(
+        at & const Size(1, 1),
+        Offset.zero & overlay.size,
+      ),
+      items: [
+        PopupMenuItem(
+          key: const Key('history-open'),
+          value: () => Navigator.of(context).pop(entry),
+          child: const Text('Open'),
+        ),
+        PopupMenuItem(
+          key: const Key('history-compare-before'),
+          enabled: before != null,
+          value: before == null ? null : () => _compareEntries(before, entry),
+          child: const Text('Compare with the send before'),
+        ),
+        PopupMenuItem(
+          key: const Key('history-compare-with'),
+          value: () => setState(() => _comparing = entry),
+          child: const Text('Compare with…'),
+        ),
+      ],
+    );
+    chosen?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -207,16 +299,28 @@ class _HistoryPageState extends State<HistoryPage> {
               entry: entry,
               sent: sent,
               snippet: snippet,
-              onOpen: () => Navigator.of(context).pop(entry),
+              chosen: identical(entry, _comparing),
+              onOpen: () => switch (_comparing) {
+                final first? when !identical(first, entry) => _compareEntries(
+                  first,
+                  entry,
+                ),
+                // A tap on the one waiting puts it back.
+                _? => setState(() => _comparing = null),
+                null => Navigator.of(context).pop(entry),
+              },
+              // Picking one for something else leaves no room for more.
+              onMenu: widget.choosing == null ? (at) => _menu(entry, at) : null,
             ),
           );
         }
         return Scaffold(
           appBar: AppBar(
             title: Text(
-              _store.history.isEmpty
-                  ? 'History'
-                  : 'History · ${_store.history.length}',
+              widget.choosing ??
+                  (_store.history.isEmpty
+                      ? 'History'
+                      : 'History · ${_store.history.length}'),
             ),
             actions: [
               IconButton(
@@ -280,6 +384,38 @@ class _HistoryPageState extends State<HistoryPage> {
                   ],
                 ),
               ),
+              if (_comparing case final first?)
+                Container(
+                  key: const Key('history-comparing'),
+                  margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+                  decoration: BoxDecoration(
+                    color: scheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.difference_outlined,
+                        size: 18,
+                        color: scheme.onSecondaryContainer,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Choose the response to compare with '
+                          '${historySide(first).label}',
+                          style: TextStyle(color: scheme.onSecondaryContainer),
+                        ),
+                      ),
+                      TextButton(
+                        key: const Key('history-compare-cancel'),
+                        onPressed: () => setState(() => _comparing = null),
+                        child: const Text('Cancel'),
+                      ),
+                    ],
+                  ),
+                ),
               if (unreadable > 0)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
@@ -329,11 +465,19 @@ class _HistoryRow extends StatelessWidget {
     required this.sent,
     required this.onOpen,
     this.snippet,
+    this.chosen = false,
+    this.onMenu,
   });
 
   final HistoryEntry entry;
   final DateTime sent;
   final VoidCallback onOpen;
+
+  /// Whether this is the entry waiting to be compared with another.
+  final bool chosen;
+
+  /// Shows what can be done with the entry, at a point on the screen.
+  final ValueChanged<Offset>? onMenu;
 
   /// Where a search matched, when it was in a header or body.
   final String? snippet;
@@ -350,73 +494,86 @@ class _HistoryRow extends StatelessWidget {
         ? request.url
         : '${uri.path.isEmpty ? '/' : uri.path}'
               '${uri.hasQuery ? '?${uri.query}' : ''}';
-    return InkWell(
-      onTap: onOpen,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 36,
-              child: Text(
-                '${response.status}',
-                style: small.copyWith(
-                  color: statusColor(response.status, scheme),
-                  fontWeight: FontWeight.w600,
+    final menu = onMenu;
+    return GestureDetector(
+      onSecondaryTapUp: menu == null
+          ? null
+          : (details) => menu(details.globalPosition),
+      child: InkWell(
+        onTap: onOpen,
+        onLongPress: menu == null
+            ? null
+            : () {
+                final box = context.findRenderObject() as RenderBox?;
+                menu(box?.localToGlobal(const Offset(48, 24)) ?? Offset.zero);
+              },
+        child: Container(
+          color: chosen ? scheme.secondaryContainer : null,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 36,
+                child: Text(
+                  '${response.status}',
+                  style: small.copyWith(
+                    color: statusColor(response.status, scheme),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-            SizedBox(
-              width: 58,
-              child: Text(
-                request.method,
-                overflow: TextOverflow.ellipsis,
-                style: small.copyWith(
-                  color: methodColor(request.method, scheme.brightness),
-                  fontWeight: FontWeight.w600,
+              SizedBox(
+                width: 58,
+                child: Text(
+                  request.method,
+                  overflow: TextOverflow.ellipsis,
+                  style: small.copyWith(
+                    color: methodColor(request.method, scheme.brightness),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    entry.name.isEmpty ? path : entry.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: entry.name.isEmpty ? small : null,
-                  ),
-                  Text(
-                    [
-                      if (entry.name.isNotEmpty) path,
-                      if (uri != null && uri.host.isNotEmpty) uri.host,
-                    ].join('  ·  '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: muted,
-                  ),
-                  if (snippet case final snippet?)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        snippet,
-                        key: const Key('history-snippet'),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: small.copyWith(color: scheme.onSurfaceVariant),
-                      ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      entry.name.isEmpty ? path : entry.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: entry.name.isEmpty ? small : null,
                     ),
-                ],
+                    Text(
+                      [
+                        if (entry.name.isNotEmpty) path,
+                        if (uri != null && uri.host.isNotEmpty) uri.host,
+                      ].join('  ·  '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: muted,
+                    ),
+                    if (snippet case final snippet?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          snippet,
+                          key: const Key('history-snippet'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: small.copyWith(color: scheme.onSurfaceVariant),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              '${response.elapsedMs} ms  ·  '
-              '${formatSize(response.sizeBytes)}  ·  ${_clock(sent)}',
-              style: muted,
-            ),
-          ],
+              const SizedBox(width: 12),
+              Text(
+                '${response.elapsedMs} ms  ·  '
+                '${formatSize(response.sizeBytes)}  ·  ${_clock(sent)}',
+                style: muted,
+              ),
+            ],
+          ),
         ),
       ),
     );

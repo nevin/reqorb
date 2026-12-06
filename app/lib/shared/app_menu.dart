@@ -51,6 +51,7 @@ const _menus = <(String, List<_Entry?>)>[
       null,
       ('Go to address', 'focusUrl', '⌘L'),
       ('Show as code…', 'code', ''),
+      ('Compare response…', 'compare', ''),
       null,
       ('Environments…', 'environments', ''),
     ],

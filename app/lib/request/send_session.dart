@@ -74,6 +74,9 @@ class SendSession extends ChangeNotifier {
   /// [receiving] it holds as much of the new one as has arrived.
   Sent? sent;
 
+  /// The response before [sent], to compare the latest one with.
+  Sent? previous;
+
   /// Why the last send failed, if it did.
   String? error;
 
@@ -101,6 +104,7 @@ class SendSession extends ChangeNotifier {
   }) async {
     if (sending) return;
     final url = withScheme(request.url);
+    if (sent case final last?) previous = last;
     final id = ++_current;
     final engineId = _engineId = _ids++;
     sending = true;
@@ -214,6 +218,7 @@ class SendSession extends ChangeNotifier {
   /// Shows a response from the history in place of a fresh one.
   void show(Exchange exchange) {
     _abandon();
+    if (sent case final last?) previous = last;
     error = null;
     stopped = false;
     sent = Sent(
@@ -249,6 +254,7 @@ class SendSession extends ChangeNotifier {
   void reset() {
     _abandon();
     sent = null;
+    previous = null;
     error = null;
     stopped = false;
     _notify();

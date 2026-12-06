@@ -319,6 +319,18 @@ List<List<Variable>> parseRunData({
   required String text,
 }) => RustLib.instance.api.crateApiCoreParseRunData(name: name, text: text);
 
+/// Compares two responses: headers, the bodies line by line and, for
+/// JSON, value by value. `left` is usually the earlier one.
+Future<Comparison> compareResponses({
+  required Response left,
+  required Response right,
+  required Indent indent,
+}) => RustLib.instance.api.crateApiCoreCompareResponses(
+  left: left,
+  right: right,
+  indent: indent,
+);
+
 /// Reports on the text of a HAR archive: totals, breakdowns and findings.
 Future<HarReport> analyzeHar({required String text}) =>
     RustLib.instance.api.crateApiCoreAnalyzeHar(text: text);
@@ -564,6 +576,49 @@ class Collection {
           unreviewed == other.unreviewed;
 }
 
+class Comparison {
+  final List<HeaderDiff> headers;
+  final bool json;
+  final List<JsonChange> changes;
+  final int moreChanges;
+  final List<DiffLine> lines;
+  final bool rough;
+  final bool sameBody;
+
+  const Comparison({
+    required this.headers,
+    required this.json,
+    required this.changes,
+    required this.moreChanges,
+    required this.lines,
+    required this.rough,
+    required this.sameBody,
+  });
+
+  @override
+  int get hashCode =>
+      headers.hashCode ^
+      json.hashCode ^
+      changes.hashCode ^
+      moreChanges.hashCode ^
+      lines.hashCode ^
+      rough.hashCode ^
+      sameBody.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Comparison &&
+          runtimeType == other.runtimeType &&
+          headers == other.headers &&
+          json == other.json &&
+          changes == other.changes &&
+          moreChanges == other.moreChanges &&
+          lines == other.lines &&
+          rough == other.rough &&
+          sameBody == other.sameBody;
+}
+
 class Cookie {
   final String name;
   final String value;
@@ -609,6 +664,36 @@ class Cookie {
           secure == other.secure &&
           httpOnly == other.httpOnly &&
           hostOnly == other.hostOnly;
+}
+
+enum DiffKind { same, removed, added, changed }
+
+class DiffLine {
+  final DiffKind kind;
+  final int? left;
+  final int? right;
+  final String text;
+
+  const DiffLine({
+    required this.kind,
+    this.left,
+    this.right,
+    required this.text,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^ left.hashCode ^ right.hashCode ^ text.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DiffLine &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          left == other.left &&
+          right == other.right &&
+          text == other.text;
 }
 
 class DirAccess {
@@ -1383,6 +1468,34 @@ class Header {
           value == other.value;
 }
 
+class HeaderDiff {
+  final String name;
+  final DiffKind kind;
+  final String left;
+  final String right;
+
+  const HeaderDiff({
+    required this.name,
+    required this.kind,
+    required this.left,
+    required this.right,
+  });
+
+  @override
+  int get hashCode =>
+      name.hashCode ^ kind.hashCode ^ left.hashCode ^ right.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HeaderDiff &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          kind == other.kind &&
+          left == other.left &&
+          right == other.right;
+}
+
 class HistoryEntry {
   final Exchange exchange;
   final Request? source;
@@ -1464,6 +1577,34 @@ class Item {
           name == other.name &&
           request == other.request &&
           items == other.items;
+}
+
+class JsonChange {
+  final String path;
+  final DiffKind kind;
+  final String left;
+  final String right;
+
+  const JsonChange({
+    required this.path,
+    required this.kind,
+    required this.left,
+    required this.right,
+  });
+
+  @override
+  int get hashCode =>
+      path.hashCode ^ kind.hashCode ^ left.hashCode ^ right.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is JsonChange &&
+          runtimeType == other.runtimeType &&
+          path == other.path &&
+          kind == other.kind &&
+          left == other.left &&
+          right == other.right;
 }
 
 enum Layout { auto, sideBySide, stacked }

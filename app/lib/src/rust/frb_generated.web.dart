@@ -125,10 +125,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RequestSettings dco_decode_box_autoadd_request_settings(dynamic raw);
 
   @protected
+  Response dco_decode_box_autoadd_response(dynamic raw);
+
+  @protected
   Sent dco_decode_box_autoadd_sent(dynamic raw);
 
   @protected
   Settings dco_decode_box_autoadd_settings(dynamic raw);
+
+  @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
   Workspace dco_decode_box_autoadd_workspace(dynamic raw);
@@ -143,7 +149,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Collection dco_decode_collection(dynamic raw);
 
   @protected
+  Comparison dco_decode_comparison(dynamic raw);
+
+  @protected
   Cookie dco_decode_cookie(dynamic raw);
+
+  @protected
+  DiffKind dco_decode_diff_kind(dynamic raw);
+
+  @protected
+  DiffLine dco_decode_diff_line(dynamic raw);
 
   @protected
   DirAccess dco_decode_dir_access(dynamic raw);
@@ -260,6 +275,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Header dco_decode_header(dynamic raw);
 
   @protected
+  HeaderDiff dco_decode_header_diff(dynamic raw);
+
+  @protected
   HistoryEntry dco_decode_history_entry(dynamic raw);
 
   @protected
@@ -279,6 +297,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Item dco_decode_item(dynamic raw);
+
+  @protected
+  JsonChange dco_decode_json_change(dynamic raw);
 
   @protected
   Layout dco_decode_layout(dynamic raw);
@@ -303,6 +324,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Cookie> dco_decode_list_cookie(dynamic raw);
+
+  @protected
+  List<DiffLine> dco_decode_list_diff_line(dynamic raw);
 
   @protected
   List<DocJsonNode> dco_decode_list_doc_json_node(dynamic raw);
@@ -353,10 +377,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Header> dco_decode_list_header(dynamic raw);
 
   @protected
+  List<HeaderDiff> dco_decode_list_header_diff(dynamic raw);
+
+  @protected
   List<HistoryEntry> dco_decode_list_history_entry(dynamic raw);
 
   @protected
   List<Item> dco_decode_list_item(dynamic raw);
+
+  @protected
+  List<JsonChange> dco_decode_list_json_change(dynamic raw);
 
   @protected
   List<List<Variable>> dco_decode_list_list_variable(dynamic raw);
@@ -432,6 +462,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Sent? dco_decode_opt_box_autoadd_sent(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
   Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
@@ -606,10 +639,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  Response sse_decode_box_autoadd_response(SseDeserializer deserializer);
+
+  @protected
   Sent sse_decode_box_autoadd_sent(SseDeserializer deserializer);
 
   @protected
   Settings sse_decode_box_autoadd_settings(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
   Workspace sse_decode_box_autoadd_workspace(SseDeserializer deserializer);
@@ -624,7 +663,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Collection sse_decode_collection(SseDeserializer deserializer);
 
   @protected
+  Comparison sse_decode_comparison(SseDeserializer deserializer);
+
+  @protected
   Cookie sse_decode_cookie(SseDeserializer deserializer);
+
+  @protected
+  DiffKind sse_decode_diff_kind(SseDeserializer deserializer);
+
+  @protected
+  DiffLine sse_decode_diff_line(SseDeserializer deserializer);
 
   @protected
   DirAccess sse_decode_dir_access(SseDeserializer deserializer);
@@ -741,6 +789,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Header sse_decode_header(SseDeserializer deserializer);
 
   @protected
+  HeaderDiff sse_decode_header_diff(SseDeserializer deserializer);
+
+  @protected
   HistoryEntry sse_decode_history_entry(SseDeserializer deserializer);
 
   @protected
@@ -760,6 +811,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Item sse_decode_item(SseDeserializer deserializer);
+
+  @protected
+  JsonChange sse_decode_json_change(SseDeserializer deserializer);
 
   @protected
   Layout sse_decode_layout(SseDeserializer deserializer);
@@ -784,6 +838,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Cookie> sse_decode_list_cookie(SseDeserializer deserializer);
+
+  @protected
+  List<DiffLine> sse_decode_list_diff_line(SseDeserializer deserializer);
 
   @protected
   List<DocJsonNode> sse_decode_list_doc_json_node(SseDeserializer deserializer);
@@ -836,12 +893,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Header> sse_decode_list_header(SseDeserializer deserializer);
 
   @protected
+  List<HeaderDiff> sse_decode_list_header_diff(SseDeserializer deserializer);
+
+  @protected
   List<HistoryEntry> sse_decode_list_history_entry(
     SseDeserializer deserializer,
   );
 
   @protected
   List<Item> sse_decode_list_item(SseDeserializer deserializer);
+
+  @protected
+  List<JsonChange> sse_decode_list_json_change(SseDeserializer deserializer);
 
   @protected
   List<List<Variable>> sse_decode_list_list_variable(
@@ -931,6 +994,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Sent? sse_decode_opt_box_autoadd_sent(SseDeserializer deserializer);
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
   Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
@@ -1143,10 +1209,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_response(Response self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_sent(Sent self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_settings(Settings self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_workspace(
@@ -1164,7 +1236,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_collection(Collection self, SseSerializer serializer);
 
   @protected
+  void sse_encode_comparison(Comparison self, SseSerializer serializer);
+
+  @protected
   void sse_encode_cookie(Cookie self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_diff_kind(DiffKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_diff_line(DiffLine self, SseSerializer serializer);
 
   @protected
   void sse_encode_dir_access(DirAccess self, SseSerializer serializer);
@@ -1287,6 +1368,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_header(Header self, SseSerializer serializer);
 
   @protected
+  void sse_encode_header_diff(HeaderDiff self, SseSerializer serializer);
+
+  @protected
   void sse_encode_history_entry(HistoryEntry self, SseSerializer serializer);
 
   @protected
@@ -1306,6 +1390,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_item(Item self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_json_change(JsonChange self, SseSerializer serializer);
 
   @protected
   void sse_encode_layout(Layout self, SseSerializer serializer);
@@ -1345,6 +1432,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_cookie(List<Cookie> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_diff_line(List<DiffLine> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_doc_json_node(
@@ -1422,6 +1512,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_header(List<Header> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_header_diff(
+    List<HeaderDiff> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_history_entry(
     List<HistoryEntry> self,
     SseSerializer serializer,
@@ -1429,6 +1525,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_item(List<Item> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_json_change(
+    List<JsonChange> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_list_variable(
@@ -1552,6 +1654,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_sent(Sent? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_list_prim_u_8_strict(

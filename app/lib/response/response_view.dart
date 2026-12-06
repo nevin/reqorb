@@ -38,7 +38,11 @@ class ResponseView extends StatelessWidget {
     required this.onExportSession,
     this.receiving = false,
     this.stopped = false,
+    this.onCompare,
   });
+
+  /// Compares the response with another, when there is one to compare.
+  final VoidCallback? onCompare;
 
   /// Whether [sent] is a response still arriving, shown as far as it has.
   final bool receiving;
@@ -154,6 +158,7 @@ class ResponseView extends StatelessWidget {
             stopped: stopped && !sending,
             sessionSize: sessionSize,
             onExportSession: onExportSession,
+            onCompare: onCompare,
           ),
         ),
         if (sending)
@@ -183,7 +188,10 @@ class _Loaded extends StatefulWidget {
     required this.receiving,
     required this.stopped,
     this.url,
+    this.onCompare,
   });
+
+  final VoidCallback? onCompare;
 
   /// Whether the response is still arriving.
   final bool receiving;
@@ -630,6 +638,15 @@ class _LoadedState extends State<_Loaded> {
                     tabs: [for (final s in sections) s.tab],
                   ),
                 ),
+                if (widget.onCompare case final compare?
+                    when widget.current && !widget.receiving)
+                  IconButton(
+                    key: const Key('compare-response'),
+                    tooltip: 'Compare with another response',
+                    iconSize: 18,
+                    icon: const Icon(Icons.difference_outlined),
+                    onPressed: compare,
+                  ),
                 Builder(
                   builder: (context) => IconButton(
                     key: const Key('copy-response'),

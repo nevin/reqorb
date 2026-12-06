@@ -486,6 +486,34 @@ class FakeEngine extends Engine {
     return importResult ?? (throw 'nothing to import');
   }
 
+  // --------------------------------------------------------------- compare
+
+  /// Every pair of responses compared, left then right.
+  final compared = <(Response, Response)>[];
+
+  /// What a comparison gives back; by default, bodies the same when their
+  /// text is, with nothing listed.
+  Comparison Function(Response left, Response right)? comparison;
+
+  @override
+  Future<Comparison> compareResponses({
+    required Response left,
+    required Response right,
+    required Indent indent,
+  }) async {
+    compared.add((left, right));
+    return comparison?.call(left, right) ??
+        Comparison(
+          headers: const [],
+          json: false,
+          changes: const [],
+          moreChanges: 0,
+          lines: const [],
+          rough: false,
+          sameBody: left.body == right.body,
+        );
+  }
+
   // ------------------------------------------- not needed by the tests yet
 
   @override

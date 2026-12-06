@@ -10,13 +10,13 @@ use flutter_rust_bridge::frb;
 use crate::frb_generated::StreamSink;
 use reqorb_core::Keychain;
 pub use reqorb_core::{
-    AppTheme, Auth, AuthField, AuthKind, AuthParam, BodyMode, CodeTarget, Collection, Cookie,
-    DirAccess, DisabledTls, Environment, Exchange, ExportFormat, FolderLink, FormField, GraphQlArg,
-    GraphQlDraft, GraphQlField, GraphQlQuery, GraphQlSchema, GraphQlType, GrpcCall, GrpcMethod,
-    GrpcReply, GrpcSchema, HarCount, HarEntry, HarFinding, HarMessage, HarPhase, HarReport,
-    HarSeverity, HarSocket, Header, HistoryEntry, HttpMode, ImportResult, Indent, Item, Layout,
-    ProxyMode, Request, RequestSettings, Response, Sent, Settings, TestResult, Variable, Workspace,
-    WsEvent, WsEventKind, WsLine,
+    AppTheme, Auth, AuthField, AuthKind, AuthParam, BodyMode, CodeTarget, Collection, Comparison,
+    Cookie, DiffKind, DiffLine, DirAccess, DisabledTls, Environment, Exchange, ExportFormat,
+    FolderLink, FormField, GraphQlArg, GraphQlDraft, GraphQlField, GraphQlQuery, GraphQlSchema,
+    GraphQlType, GrpcCall, GrpcMethod, GrpcReply, GrpcSchema, HarCount, HarEntry, HarFinding,
+    HarMessage, HarPhase, HarReport, HarSeverity, HarSocket, Header, HeaderDiff, HistoryEntry,
+    HttpMode, ImportResult, Indent, Item, JsonChange, Layout, ProxyMode, Request, RequestSettings,
+    Response, Sent, Settings, TestResult, Variable, Workspace, WsEvent, WsEventKind, WsLine,
 };
 
 #[frb(mirror(AppTheme))]
@@ -995,6 +995,55 @@ pub fn collection_dir_stamp(dir: String) -> Result<String, String> {
 #[frb(sync)]
 pub fn parse_run_data(name: String, text: String) -> Result<Vec<Vec<Variable>>, String> {
     reqorb_core::parse_run_data(&name, &text).map_err(|e| e.to_string())
+}
+
+#[frb(mirror(DiffKind))]
+pub enum _DiffKind {
+    Same,
+    Removed,
+    Added,
+    Changed,
+}
+
+#[frb(mirror(HeaderDiff))]
+pub struct _HeaderDiff {
+    pub name: String,
+    pub kind: DiffKind,
+    pub left: String,
+    pub right: String,
+}
+
+#[frb(mirror(JsonChange))]
+pub struct _JsonChange {
+    pub path: String,
+    pub kind: DiffKind,
+    pub left: String,
+    pub right: String,
+}
+
+#[frb(mirror(DiffLine))]
+pub struct _DiffLine {
+    pub kind: DiffKind,
+    pub left: Option<u32>,
+    pub right: Option<u32>,
+    pub text: String,
+}
+
+#[frb(mirror(Comparison))]
+pub struct _Comparison {
+    pub headers: Vec<HeaderDiff>,
+    pub json: bool,
+    pub changes: Vec<JsonChange>,
+    pub more_changes: u32,
+    pub lines: Vec<DiffLine>,
+    pub rough: bool,
+    pub same_body: bool,
+}
+
+/// Compares two responses: headers, the bodies line by line and, for
+/// JSON, value by value. `left` is usually the earlier one.
+pub fn compare_responses(left: Response, right: Response, indent: Indent) -> Comparison {
+    reqorb_core::compare_responses(&left, &right, indent)
 }
 
 #[frb(mirror(HarSeverity))]

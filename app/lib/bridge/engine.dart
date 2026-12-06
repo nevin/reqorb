@@ -256,6 +256,14 @@ abstract class Engine {
   });
   Future<HarReport> analyzeHar({required String text});
 
+  /// Compares two responses: headers, bodies line by line and, for JSON,
+  /// value by value. [left] is usually the earlier one.
+  Future<Comparison> compareResponses({
+    required Response left,
+    required Response right,
+    required Indent indent,
+  });
+
   // -------------------------------------------------------------- redaction
 
   List<Exchange> redactExchanges({required List<Exchange> exchanges});
@@ -567,6 +575,13 @@ class RustEngine extends Engine {
   @override
   Future<HarReport> analyzeHar({required String text}) =>
       rust.analyzeHar(text: text);
+
+  @override
+  Future<Comparison> compareResponses({
+    required Response left,
+    required Response right,
+    required Indent indent,
+  }) => rust.compareResponses(left: left, right: right, indent: indent);
 
   @override
   List<Exchange> redactExchanges({required List<Exchange> exchanges}) =>
